@@ -1,4 +1,3 @@
-import React from 'react'
 import { BarChart3, TrendingUp, DollarSign } from 'lucide-react'
 
 interface OverviewTabProps {
@@ -34,7 +33,7 @@ export function OverviewTab({ analytics }: OverviewTabProps) {
           Monthly Financial Trends
         </h3>
         <div className="h-64 flex items-end space-x-2">
-          {analytics?.monthly_trends?.slice(0, 12).map((trend, index) => {
+          {analytics?.monthly_trends?.slice(0, 12).map((trend) => {
             const maxRevenue = Math.max(...(analytics.monthly_trends?.map(t => t.revenue) || [1]))
             const height = (trend.revenue / maxRevenue) * 200
             return (

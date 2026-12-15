@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { Plus, Search, Filter, Edit, Trash2, Eye } from 'lucide-react'
+import { useState } from 'react'
+import { Search, Filter, Edit, Trash2, Eye } from 'lucide-react'
 import { useModuleQuery, useDeleteMutation } from '@erp-modules/shared'
 import { DataTable } from '@erp-modules/shared'
 import type { ColumnDef } from '@tanstack/react-table'

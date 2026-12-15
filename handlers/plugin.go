@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
-	sdk "github.com/linearbits/erp-backend/pkg/module-sdk"
 	"go.uber.org/zap"
 )
 
@@ -43,7 +42,7 @@ type AccountingPlugin struct {
 }
 
 // NewAccountingPlugin creates a new plugin instance
-func NewAccountingPlugin() sdk.ModulePlugin {
+func NewAccountingPlugin() *AccountingPlugin {
 	return &AccountingPlugin{}
 }
 
@@ -160,4 +159,4 @@ func (p *AccountingPlugin) matchRoute(pattern, actual string) bool {
 
 // Handler is the exported symbol that the plugin loader looks for
 // It must return a PluginHandler interface that implements our methods
-func Handler() sdk.ModulePlugin { return NewAccountingPlugin() }
+func Handler() *AccountingPlugin { return NewAccountingPlugin() }

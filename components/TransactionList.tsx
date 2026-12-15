@@ -1,4 +1,3 @@
-import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { api } from '@erp-modules/shared';
@@ -48,7 +47,7 @@ export function TransactionList() {
     queryKey: ['accounting-transactions'],
     queryFn: async () => {
       const response = await api.get<{ transactions: Transaction[] }>('/api/modules/accounting/transactions');
-      return response.transactions || [];
+      return response.data.transactions || [];
     },
   });
 

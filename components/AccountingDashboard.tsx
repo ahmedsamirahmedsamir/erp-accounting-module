@@ -1,8 +1,7 @@
-import React from 'react'
-import { 
-  Calculator, TrendingUp, TrendingDown, DollarSign, Target,
-  Receipt, FileText, CreditCard, Percent, Calendar, CheckSquare,
-  BarChart3
+import {
+    Calculator, TrendingUp, TrendingDown, DollarSign, Target,
+    Receipt, FileText, CreditCard, Percent, Calendar, CheckSquare,
+    BarChart3
 } from 'lucide-react'
 import { ModuleDashboard, useModuleQuery } from '@erp-modules/shared'
 import { OverviewTab } from './tabs/OverviewTab'
@@ -17,6 +16,9 @@ import { FiscalPeriodsTab } from './tabs/FiscalPeriodsTab'
 import { ReconciliationsTab } from './tabs/ReconciliationsTab'
 
 interface AccountingAnalytics {
+  monthly_trends?: Array<{ month: string; revenue: number; expenses: number; net_income: number }>
+  account_balances?: Array<{ account_code: string; account_name: string; balance: number; account_type: string }>
+  top_expenses?: Array<{ account_code: string; account_name: string; amount: number; percentage: number }>
   total_assets: number
   total_liabilities: number
   total_equity: number
