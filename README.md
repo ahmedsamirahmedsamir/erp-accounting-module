@@ -1,4 +1,8 @@
+<img align="right" src=".github/icon.svg" width="84" height="84" alt="Balanced ledger scales with golden pans">
+
 # ERP Accounting Module
+
+[Discussions](https://github.com/ahmedsamirahmedsamir/erp-accounting-module/discussions) · [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
 A comprehensive accounting and financial management module for the LinearBits ERP system.
 
@@ -55,8 +59,8 @@ This module uses the following database tables:
 
 ## License
 
-MIT License - see LICENSE file for details.
+See the [MIT License](LICENSE).
 
 ## Support
 
-For support and questions, please open an issue on GitHub or contact the LinearBits team.
+[Ask a question](https://github.com/ahmedsamirahmedsamir/erp-accounting-module/discussions) or [report a bug](https://github.com/ahmedsamirahmedsamir/erp-accounting-module/issues/new/choose). See [Support](SUPPORT.md) for what to include.
