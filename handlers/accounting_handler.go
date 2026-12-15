@@ -9,7 +9,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jmoiron/sqlx"
-	sdk "github.com/linearbits/erp-backend/pkg/module-sdk"
+	"github.com/ahmedsamirahmedsamir/erp-shared-module/pluginutil"
 	"go.uber.org/zap"
 )
 
@@ -31,7 +31,7 @@ func (h *AccountingHandler) GetChartOfAccounts(w http.ResponseWriter, r *http.Re
 	accountType := r.URL.Query().Get("type")
 	isActive := r.URL.Query().Get("is_active")
 
-	qb := sdk.NewQueryBuilder("SELECT * FROM chart_of_accounts WHERE 1=1")
+	qb := pluginutil.NewQueryBuilder("SELECT * FROM chart_of_accounts WHERE 1=1")
 	qb.AddOptionalCondition("account_type = $%d", accountType)
 	if isActive != "" {
 		qb.AddCondition("is_active = $%d", isActive == "true")
@@ -43,11 +43,11 @@ func (h *AccountingHandler) GetChartOfAccounts(w http.ResponseWriter, r *http.Re
 	var accounts []ChartOfAccount
 	if err := h.db.Select(&accounts, query, args...); err != nil {
 		h.logger.Error("Failed to fetch chart of accounts", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to fetch chart of accounts")
+		pluginutil.WriteInternalError(w, "Failed to fetch chart of accounts")
 		return
 	}
 
-	sdk.WriteSuccess(w, map[string]interface{}{
+	pluginutil.WriteSuccess(w, map[string]interface{}{
 		"accounts": accounts,
 		"count":    len(accounts),
 	})
@@ -65,24 +65,24 @@ func (h *AccountingHandler) CreateChartOfAccount(w http.ResponseWriter, r *http.
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteBadRequest(w, "Invalid request body")
+		pluginutil.WriteBadRequest(w, "Invalid request body")
 		return
 	}
 
 	// Validate required fields
-	if err := sdk.ValidateRequired(map[string]interface{}{
+	if err := pluginutil.ValidateRequired(map[string]interface{}{
 		"account_code": req.AccountCode,
 		"account_name": req.AccountName,
 		"account_type": req.AccountType,
 	}); err != nil {
-		sdk.WriteBadRequest(w, err.Error())
+		pluginutil.WriteBadRequest(w, err.Error())
 		return
 	}
 
 	// Validate account type
-	if err := sdk.ValidateEnum("account_type", req.AccountType,
+	if err := pluginutil.ValidateEnum("account_type", req.AccountType,
 		[]string{"asset", "liability", "equity", "revenue", "expense"}); err != nil {
-		sdk.WriteBadRequest(w, err.Error())
+		pluginutil.WriteBadRequest(w, err.Error())
 		return
 	}
 
@@ -100,11 +100,11 @@ func (h *AccountingHandler) CreateChartOfAccount(w http.ResponseWriter, r *http.
 
 	if err != nil {
 		h.logger.Error("Failed to create chart of account", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to create chart of account")
+		pluginutil.WriteInternalError(w, "Failed to create chart of account")
 		return
 	}
 
-	sdk.WriteCreated(w, map[string]interface{}{
+	pluginutil.WriteCreated(w, map[string]interface{}{
 		"id":         id,
 		"created_at": createdAt,
 		"updated_at": updatedAt,
@@ -117,13 +117,13 @@ func (h *AccountingHandler) UpdateChartOfAccount(w http.ResponseWriter, r *http.
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		sdk.WriteBadRequest(w, "Invalid account ID")
+		pluginutil.WriteBadRequest(w, "Invalid account ID")
 		return
 	}
 
 	var req map[string]interface{}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteBadRequest(w, "Invalid request body")
+		pluginutil.WriteBadRequest(w, "Invalid request body")
 		return
 	}
 
@@ -131,7 +131,7 @@ func (h *AccountingHandler) UpdateChartOfAccount(w http.ResponseWriter, r *http.
 	var exists bool
 	err = h.db.Get(&exists, "SELECT EXISTS(SELECT 1 FROM chart_of_accounts WHERE id = $1)", id)
 	if err != nil || !exists {
-		sdk.WriteNotFound(w, "Account not found")
+		pluginutil.WriteNotFound(w, "Account not found")
 		return
 	}
 
@@ -157,7 +157,7 @@ func (h *AccountingHandler) UpdateChartOfAccount(w http.ResponseWriter, r *http.
 	}
 
 	if len(updates) == 0 {
-		sdk.WriteBadRequest(w, "No fields to update")
+		pluginutil.WriteBadRequest(w, "No fields to update")
 		return
 	}
 
@@ -171,11 +171,11 @@ func (h *AccountingHandler) UpdateChartOfAccount(w http.ResponseWriter, r *http.
 	_, err = h.db.Exec(query, args...)
 	if err != nil {
 		h.logger.Error("Failed to update chart of account", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to update chart of account")
+		pluginutil.WriteInternalError(w, "Failed to update chart of account")
 		return
 	}
 
-	sdk.WriteSuccess(w, map[string]interface{}{"message": "Account updated successfully"})
+	pluginutil.WriteSuccess(w, map[string]interface{}{"message": "Account updated successfully"})
 }
 
 // DeleteChartOfAccount soft deletes a chart of account
@@ -183,7 +183,7 @@ func (h *AccountingHandler) DeleteChartOfAccount(w http.ResponseWriter, r *http.
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		sdk.WriteBadRequest(w, "Invalid account ID")
+		pluginutil.WriteBadRequest(w, "Invalid account ID")
 		return
 	}
 
@@ -191,11 +191,11 @@ func (h *AccountingHandler) DeleteChartOfAccount(w http.ResponseWriter, r *http.
 	_, err = h.db.Exec("UPDATE chart_of_accounts SET is_active = false WHERE id = $1", id)
 	if err != nil {
 		h.logger.Error("Failed to delete chart of account", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to delete chart of account")
+		pluginutil.WriteInternalError(w, "Failed to delete chart of account")
 		return
 	}
 
-	sdk.WriteSuccess(w, map[string]interface{}{"message": "Account deleted successfully"})
+	pluginutil.WriteSuccess(w, map[string]interface{}{"message": "Account deleted successfully"})
 }
 
 // GetAccountingTransactions retrieves accounting transactions
@@ -209,7 +209,7 @@ func (h *AccountingHandler) GetAccountingTransactions(w http.ResponseWriter, r *
 		limit = "100"
 	}
 
-	qb := sdk.NewQueryBuilder("SELECT * FROM accounting_transactions WHERE 1=1")
+	qb := pluginutil.NewQueryBuilder("SELECT * FROM accounting_transactions WHERE 1=1")
 	qb.AddOptionalCondition("transaction_date >= $%d", startDate)
 	qb.AddOptionalCondition("transaction_date <= $%d", endDate)
 	qb.AddOptionalCondition("status = $%d", status)
@@ -220,11 +220,11 @@ func (h *AccountingHandler) GetAccountingTransactions(w http.ResponseWriter, r *
 	var transactions []AccountingTransaction
 	if err := h.db.Select(&transactions, query, args...); err != nil {
 		h.logger.Error("Failed to fetch transactions", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to fetch transactions")
+		pluginutil.WriteInternalError(w, "Failed to fetch transactions")
 		return
 	}
 
-	sdk.WriteSuccess(w, map[string]interface{}{
+	pluginutil.WriteSuccess(w, map[string]interface{}{
 		"transactions": transactions,
 		"count":        len(transactions),
 	})
@@ -240,12 +240,12 @@ func (h *AccountingHandler) CreateAccountingTransaction(w http.ResponseWriter, r
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteBadRequest(w, "Invalid request body")
+		pluginutil.WriteBadRequest(w, "Invalid request body")
 		return
 	}
 
 	if len(req.Lines) == 0 {
-		sdk.WriteBadRequest(w, "At least one transaction line is required")
+		pluginutil.WriteBadRequest(w, "At least one transaction line is required")
 		return
 	}
 
@@ -261,13 +261,13 @@ func (h *AccountingHandler) CreateAccountingTransaction(w http.ResponseWriter, r
 	}
 
 	if totalDebits != totalCredits {
-		sdk.WriteBadRequest(w, "Total debits must equal total credits")
+		pluginutil.WriteBadRequest(w, "Total debits must equal total credits")
 		return
 	}
 
 	transactionNumber := fmt.Sprintf("TXN-%d", time.Now().Unix())
 
-	err := sdk.WithTransaction(h.db, func(tx *sqlx.Tx) error {
+	err := pluginutil.WithTransaction(h.db, func(tx *sqlx.Tx) error {
 		var txnID int
 		err := tx.QueryRow(`
 			INSERT INTO accounting_transactions 
@@ -297,11 +297,11 @@ func (h *AccountingHandler) CreateAccountingTransaction(w http.ResponseWriter, r
 
 	if err != nil {
 		h.logger.Error("Failed to create transaction", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to create transaction")
+		pluginutil.WriteInternalError(w, "Failed to create transaction")
 		return
 	}
 
-	sdk.WriteCreated(w, map[string]interface{}{
+	pluginutil.WriteCreated(w, map[string]interface{}{
 		"transaction_number": transactionNumber,
 		"message":            "Transaction created successfully",
 	})
@@ -316,7 +316,7 @@ func (h *AccountingHandler) GetJournalEntries(w http.ResponseWriter, r *http.Req
 		limit = "50"
 	}
 
-	qb := sdk.NewQueryBuilder("SELECT * FROM accounting_journal_entries WHERE 1=1")
+	qb := pluginutil.NewQueryBuilder("SELECT * FROM accounting_journal_entries WHERE 1=1")
 	qb.AddOptionalCondition("status = $%d", status)
 
 	query, args := qb.Build()
@@ -325,11 +325,11 @@ func (h *AccountingHandler) GetJournalEntries(w http.ResponseWriter, r *http.Req
 	var entries []JournalEntry
 	if err := h.db.Select(&entries, query, args...); err != nil {
 		h.logger.Error("Failed to fetch journal entries", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to fetch journal entries")
+		pluginutil.WriteInternalError(w, "Failed to fetch journal entries")
 		return
 	}
 
-	sdk.WriteSuccess(w, map[string]interface{}{
+	pluginutil.WriteSuccess(w, map[string]interface{}{
 		"entries": entries,
 		"count":   len(entries),
 	})
@@ -344,12 +344,12 @@ func (h *AccountingHandler) CreateJournalEntry(w http.ResponseWriter, r *http.Re
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteBadRequest(w, "Invalid request body")
+		pluginutil.WriteBadRequest(w, "Invalid request body")
 		return
 	}
 
 	if len(req.Lines) == 0 {
-		sdk.WriteBadRequest(w, "At least one line is required")
+		pluginutil.WriteBadRequest(w, "At least one line is required")
 		return
 	}
 
@@ -361,13 +361,13 @@ func (h *AccountingHandler) CreateJournalEntry(w http.ResponseWriter, r *http.Re
 	}
 
 	if totalDebits != totalCredits {
-		sdk.WriteBadRequest(w, "Total debits must equal total credits")
+		pluginutil.WriteBadRequest(w, "Total debits must equal total credits")
 		return
 	}
 
 	entryNumber := fmt.Sprintf("JE-%d", time.Now().Unix())
 
-	err := sdk.WithTransaction(h.db, func(tx *sqlx.Tx) error {
+	err := pluginutil.WithTransaction(h.db, func(tx *sqlx.Tx) error {
 		var entryID int
 		err := tx.QueryRow(`
 			INSERT INTO accounting_journal_entries 
@@ -396,11 +396,11 @@ func (h *AccountingHandler) CreateJournalEntry(w http.ResponseWriter, r *http.Re
 
 	if err != nil {
 		h.logger.Error("Failed to create journal entry", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to create journal entry")
+		pluginutil.WriteInternalError(w, "Failed to create journal entry")
 		return
 	}
 
-	sdk.WriteCreated(w, map[string]interface{}{
+	pluginutil.WriteCreated(w, map[string]interface{}{
 		"entry_number": entryNumber,
 		"message":      "Journal entry created successfully",
 	})
@@ -438,7 +438,7 @@ func (h *AccountingHandler) GetBalanceSheet(w http.ResponseWriter, r *http.Reque
 	rows, err := h.db.Query(query, asOfDate)
 	if err != nil {
 		h.logger.Error("Failed to generate balance sheet", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to generate balance sheet")
+		pluginutil.WriteInternalError(w, "Failed to generate balance sheet")
 		return
 	}
 	defer rows.Close()
@@ -480,7 +480,7 @@ func (h *AccountingHandler) GetBalanceSheet(w http.ResponseWriter, r *http.Reque
 		}
 	}
 
-	sdk.WriteSuccess(w, balanceSheet)
+	pluginutil.WriteSuccess(w, balanceSheet)
 }
 
 // GetIncomeStatement generates an income statement report
@@ -489,7 +489,7 @@ func (h *AccountingHandler) GetIncomeStatement(w http.ResponseWriter, r *http.Re
 	endDate := r.URL.Query().Get("end_date")
 
 	if startDate == "" || endDate == "" {
-		sdk.WriteBadRequest(w, "Start date and end date are required")
+		pluginutil.WriteBadRequest(w, "Start date and end date are required")
 		return
 	}
 
@@ -519,7 +519,7 @@ func (h *AccountingHandler) GetIncomeStatement(w http.ResponseWriter, r *http.Re
 	rows, err := h.db.Query(query, startDate, endDate)
 	if err != nil {
 		h.logger.Error("Failed to generate income statement", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to generate income statement")
+		pluginutil.WriteInternalError(w, "Failed to generate income statement")
 		return
 	}
 	defer rows.Close()
@@ -559,7 +559,7 @@ func (h *AccountingHandler) GetIncomeStatement(w http.ResponseWriter, r *http.Re
 
 	incomeStatement.NetIncome = incomeStatement.TotalRevenue - incomeStatement.TotalExpenses
 
-	sdk.WriteSuccess(w, incomeStatement)
+	pluginutil.WriteSuccess(w, incomeStatement)
 }
 
 // GetAnalytics retrieves aggregated analytics data for the accounting dashboard
@@ -661,5 +661,5 @@ func (h *AccountingHandler) GetAnalytics(w http.ResponseWriter, r *http.Request)
 		"return_on_equity":     returnOnEquity,
 	}
 
-	sdk.WriteSuccess(w, analytics)
+	pluginutil.WriteSuccess(w, analytics)
 }

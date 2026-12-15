@@ -22,7 +22,7 @@ cd handlers
 
 # Build the plugin
 echo -e "${YELLOW}Compiling plugin for $(uname -s)...${NC}"
-go build -buildmode=plugin -o ../accounting${EXT} *.go
+go build -buildmode=plugin -o ../accounting${EXT} .
 
 echo -e "${GREEN}✓ Plugin built successfully: accounting${EXT}${NC}"
 
